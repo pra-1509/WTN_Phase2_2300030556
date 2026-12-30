@@ -1,0 +1,30 @@
+server:
+  port: ${ASSESSMENT_SERVICE_PORT:8084}
+
+spring:
+  application:
+    name: assessment-service
+  datasource:
+    url: ${ASSESSMENT_DB_URL:jdbc:mysql://localhost:3306/smartassess_assessment?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${MYSQL_USERNAME}
+    password: ${MYSQL_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+app:
+  security:
+    jwt-secret: ${JWT_SECRET}
+  exam-service-url: ${EXAM_SERVICE_URL:http://localhost:8083}
+  question-service-url: ${QUESTION_SERVICE_URL:http://localhost:8082}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

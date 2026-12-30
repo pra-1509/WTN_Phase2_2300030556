@@ -1,0 +1,75 @@
+server:
+  port: ${GATEWAY_PORT:8080}
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      globalcors:
+        add-to-simple-url-handler-mapping: true
+        cors-configurations:
+          '[/**]':
+            allowedOrigins:
+              - ${CORS_ORIGIN_1:http://localhost:5173}
+              - ${CORS_ORIGIN_2:http://localhost:3000}
+              - ${CORS_ORIGIN_3:http://localhost:8080}
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - PATCH
+              - DELETE
+              - OPTIONS
+            allowedHeaders:
+              - Authorization
+              - Content-Type
+              - X-Requested-With
+              - Accept
+            exposedHeaders:
+              - Content-Disposition
+            allowCredentials: true
+            maxAge: 3600
+      routes:
+        - id: auth-service
+          uri: ${AUTH_SERVICE_URL:http://localhost:8081}
+          predicates:
+            - Path=/api/v1/auth/**,/api/v1/users/**,/api/v1/admin/**
+        - id: question-service
+          uri: ${QUESTION_SERVICE_URL:http://localhost:8082}
+          predicates:
+            - Path=/api/v1/questions/**,/api/v1/categories/**,/api/v1/subjects/**
+        - id: exam-service
+          uri: ${EXAM_SERVICE_URL:http://localhost:8083}
+          predicates:
+            - Path=/api/v1/exams/**,/api/v1/attempts/**
+        - id: assessment-service
+          uri: ${ASSESSMENT_SERVICE_URL:http://localhost:8084}
+          predicates:
+            - Path=/api/v1/assessment/**,/api/v1/proctoring/**
+        - id: result-service
+          uri: ${RESULT_SERVICE_URL:http://localhost:8085}
+          predicates:
+            - Path=/api/v1/results/**,/api/v1/analytics/**
+        - id: notification-service
+          uri: ${NOTIFICATION_SERVICE_URL:http://localhost:8086}
+          predicates:
+            - Path=/api/v1/notifications/**
+        - id: notification-service-ws
+          uri: ${NOTIFICATION_WS_URL:http://localhost:8086}
+          predicates:
+            - Path=/ws/**
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

@@ -1,0 +1,35 @@
+server:
+  port: ${RESULT_SERVICE_PORT:8085}
+
+spring:
+  application:
+    name: result-service
+  datasource:
+    url: ${RESULT_DB_URL:jdbc:mysql://localhost:3306/smartassess_results?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${MYSQL_USERNAME}
+    password: ${MYSQL_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+app:
+  security:
+    jwt-secret: ${JWT_SECRET}
+    internal-service-key: ${INTERNAL_SERVICE_KEY:}
+  exam-service-url: ${EXAM_SERVICE_URL:http://localhost:8083}
+  assessment-service-url: ${ASSESSMENT_SERVICE_URL:http://localhost:8084}
+  notification-service-url: ${NOTIFICATION_SERVICE_URL:http://localhost:8086}
+  openai:
+    api-key: ${OPENAI_API_KEY:}
+    model: ${OPENAI_MODEL:gpt-4o-mini}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

@@ -1,0 +1,17 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:smartassess_auth;MODE=MySQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+  flyway:
+    enabled: false
+
+app:
+  security:
+    jwt-secret: test-secret-that-is-at-least-32-bytes-long
+    access-token-minutes: 15
+    refresh-token-days: 14
