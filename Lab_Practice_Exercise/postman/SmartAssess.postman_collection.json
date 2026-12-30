@@ -1,0 +1,213 @@
+{
+  "info": {
+    "name": "SmartAssess API Collection",
+    "description": "Complete Postman collection for SmartAssess microservices routed through API Gateway (http://localhost:8080).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "accessToken", "value": "" },
+    { "key": "refreshToken", "value": "" },
+    { "key": "examId", "value": "" },
+    { "key": "subjectId", "value": "" },
+    { "key": "resultId", "value": "" },
+    { "key": "studentId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Auth Service",
+      "item": [
+        {
+          "name": "Register Student",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"fullName\": \"Jane Student\",\n  \"email\": \"jane@smartassess.local\",\n  \"password\": \"StrongPass#123\"\n}" },
+            "url": "{{baseUrl}}/api/v1/auth/register"
+          }
+        },
+        {
+          "name": "Login",
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["const d = pm.response.json();", "if (d.accessToken) pm.collectionVariables.set('accessToken', d.accessToken);", "if (d.refreshToken) pm.collectionVariables.set('refreshToken', d.refreshToken);", "if (d.user && d.user.id) pm.collectionVariables.set('studentId', d.user.id);"] }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@smartassess.local\",\n  \"password\": \"ChangeMe#123\"\n}" },
+            "url": "{{baseUrl}}/api/v1/auth/login"
+          }
+        },
+        {
+          "name": "Admin Stats",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/admin/stats"
+          }
+        },
+        {
+          "name": "Admin List Users",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/admin/users"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Question Service",
+      "item": [
+        {
+          "name": "Create Subject",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Data Structures\",\n  \"code\": \"CS201\"\n}" },
+            "url": "{{baseUrl}}/api/v1/subjects"
+          }
+        },
+        {
+          "name": "Generate AI Draft MCQs",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"subjectId\": \"{{subjectId}}\",\n  \"topic\": \"Binary Search Trees\",\n  \"difficulty\": \"MEDIUM\",\n  \"count\": 3\n}" },
+            "url": "{{baseUrl}}/api/v1/questions/generate-draft"
+          }
+        },
+        {
+          "name": "Adaptive Practice Questions",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/questions/adaptive?subjectId={{subjectId}}&difficulty=MEDIUM&limit=10"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Exam Service",
+      "item": [
+        {
+          "name": "List Exams",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/exams"
+          }
+        },
+        {
+          "name": "Start Attempt",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/exams/{{examId}}/attempt"
+          }
+        },
+        {
+          "name": "Submit Attempt",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/exams/{{examId}}/submit"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Result & Analytics Service",
+      "item": [
+        {
+          "name": "Publish All Results for Exam",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/results/exams/{{examId}}/publish"
+          }
+        },
+        {
+          "name": "Student AI Performance Summary",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/analytics/students/{{studentId}}/ai-summary"
+          }
+        },
+        {
+          "name": "Smart Leaderboard",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/analytics/leaderboard"
+          }
+        },
+        {
+          "name": "Platform Analytics (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/analytics/platform"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Notification Service",
+      "item": [
+        {
+          "name": "List My Notifications",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/notifications"
+          }
+        },
+        {
+          "name": "Unread Count",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/notifications/unread-count"
+          }
+        },
+        {
+          "name": "Exam Scheduled Event",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"examId\": \"{{examId}}\",\n  \"examTitle\": \"Midterm Exam\",\n  \"startsAt\": \"2026-12-30T10:00:00Z\",\n  \"durationMinutes\": 60,\n  \"recipients\": [{ \"userId\": \"{{studentId}}\", \"email\": \"jane@smartassess.local\" }],\n  \"reminderMinutesBefore\": [30]\n}" },
+            "url": "{{baseUrl}}/api/v1/notifications/events/exam-scheduled"
+          }
+        },
+        {
+          "name": "Dispatch Due Reminders (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/notifications/reminders/dispatch"
+          }
+        },
+        {
+          "name": "Email Delivery Logs (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/notifications/emails/logs"
+          }
+        }
+      ]
+    }
+  ]
+}
