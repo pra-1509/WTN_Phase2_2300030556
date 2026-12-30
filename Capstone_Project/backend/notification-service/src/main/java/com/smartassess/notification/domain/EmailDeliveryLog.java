@@ -18,9 +18,10 @@ import java.util.UUID;
 public class EmailDeliveryLog {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
+    @Column(columnDefinition = "CHAR(36)")
     private UUID id;
 
-    @Column(name = "notification_id")
+    @Column(name = "notification_id", columnDefinition = "CHAR(36)")
     private UUID notificationId;
 
     @Column(name = "recipient_email", nullable = false)

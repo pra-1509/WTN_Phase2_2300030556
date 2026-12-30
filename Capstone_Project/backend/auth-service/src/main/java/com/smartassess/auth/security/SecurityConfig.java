@@ -34,9 +34,9 @@ public class SecurityConfig {
                 .accessDeniedHandler((request, response, exception) -> response.sendError(HttpStatus.FORBIDDEN.value())))
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/v1/auth/register", "/api/v1/auth/login",
-                                 "/api/v1/auth/refresh", "/actuator/health", "/swagger-ui/**",
-                                 "/v3/api-docs/**").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/login",
+                                 "/api/v1/auth/refresh").permitAll()
+                .requestMatchers("/actuator/health", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/users/directory").hasAnyRole("FACULTY", "ADMIN")
                 .requestMatchers(HttpMethod.GET, "/api/v1/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")

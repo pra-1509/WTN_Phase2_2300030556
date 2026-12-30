@@ -21,15 +21,16 @@ import java.util.UUID;
 public class ScheduledReminder {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
+    @Column(columnDefinition = "CHAR(36)")
     private UUID id;
 
-    @Column(name = "exam_id", nullable = false)
+    @Column(name = "exam_id", nullable = false, columnDefinition = "CHAR(36)")
     private UUID examId;
 
     @Column(name = "exam_title", nullable = false, length = 200)
     private String examTitle;
 
-    @Column(name = "recipient_id", nullable = false)
+    @Column(name = "recipient_id", nullable = false, columnDefinition = "CHAR(36)")
     private UUID recipientId;
 
     @Column(name = "recipient_email")

@@ -18,9 +18,10 @@ import java.util.UUID;
 public class Notification {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
+    @Column(columnDefinition = "CHAR(36)")
     private UUID id;
 
-    @Column(name = "recipient_id", nullable = false)
+    @Column(name = "recipient_id", nullable = false, columnDefinition = "CHAR(36)")
     private UUID recipientId;
 
     @Column(name = "recipient_email")
@@ -39,7 +40,7 @@ public class Notification {
     @Column(name = "reference_type", length = 50)
     private String referenceType;
 
-    @Column(name = "reference_id")
+    @Column(name = "reference_id", columnDefinition = "CHAR(36)")
     private UUID referenceId;
 
     @Enumerated(EnumType.STRING)

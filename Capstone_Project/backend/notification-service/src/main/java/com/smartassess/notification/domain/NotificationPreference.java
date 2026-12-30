@@ -13,7 +13,7 @@ import java.util.UUID;
 @Table(name = "notification_preferences")
 public class NotificationPreference {
     @Id
-    @Column(name = "user_id", nullable = false)
+    @Column(name = "user_id", nullable = false, columnDefinition = "CHAR(36)")
     private UUID userId;
 
     @Column(name = "email_enabled", nullable = false)
